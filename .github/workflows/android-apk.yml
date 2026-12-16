@@ -38,7 +38,10 @@ jobs:
 
       - name: Extract project
         run: unzip -o NoXAutoRecap-Android-v0.5.2-Cloud-Build-Source.zip
-
+      - name: Align Java and Kotlin JVM targets
+        run: |
+          FILE="NoXAutoRecap-v0.5.1/app/build.gradle"
+          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' "$FILE"
       - name: Build APK
         run: gradle -p NoXAutoRecap-v0.5.1 --no-daemon :app:assembleDebug
 
