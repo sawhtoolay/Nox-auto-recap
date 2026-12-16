@@ -1,4 +1,3 @@
-
 name: Build NoX Auto Recap APK
 
 on:
@@ -13,6 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,10 +38,15 @@ jobs:
 
       - name: Extract project
         run: unzip -o NoXAutoRecap-Android-v0.5.2-Cloud-Build-Source.zip
+
+      - name: Find project files
+        run: |
+          find . -type f \( -name "build.gradle" -o -name "build.gradle.kts" \)
+
       - name: Align Java and Kotlin JVM targets
         run: |
-          FILE="NoXAutoRecap-v0.5.1/app/build.gradle"
-          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' "$FILE"
+          find NoXAutoRecap-v0.5.1 -type f \( -name "build.gradle" -o -name "build.gradle.kts" \) -path "*/app/*" -exec sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' {} +
+
       - name: Build APK
         run: gradle -p NoXAutoRecap-v0.5.1 --no-daemon :app:assembleDebug
 
