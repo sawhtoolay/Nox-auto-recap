@@ -1,3 +1,4 @@
+
 name: Build NoX Auto Recap APK
 
 on:
@@ -39,13 +40,45 @@ jobs:
       - name: Extract project
         run: unzip -o NoXAutoRecap-Android-v0.5.2-Cloud-Build-Source.zip
 
-      - name: Find project files
+      - name: Fix JVM targets
+        shell: bash
         run: |
-          find . -type f \( -name "build.gradle" -o -name "build.gradle.kts" \)
+          APP_FILE=$(find NoXAutoRecap-v0.5.1 -type f \( -path "*/app/build.gradle" -o -path "*/app/build.gradle.kts" \) | head -n 1)
 
-      - name: Align Java and Kotlin JVM targets
-        run: |
-          find NoXAutoRecap-v0.5.1 -type f \( -name "build.gradle" -o -name "build.gradle.kts" \) -path "*/app/*" -exec sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' {} +
+          if [ -z "$APP_FILE" ]; then
+            echo "App Gradle file not found"
+            exit 1
+          fi
+
+          echo "Editing $APP_FILE"
+
+          if [[ "$APP_FILE" == *.kts ]]; then
+            cat >> "$APP_FILE" <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
+          else
+            cat >> "$APP_FILE" <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          }
+          EOF
+          fi
 
       - name: Build APK
         run: gradle -p NoXAutoRecap-v0.5.1 --no-daemon :app:assembleDebug
