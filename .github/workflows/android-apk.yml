@@ -1,9 +1,11 @@
+
 name: Build NoX Auto Recap APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -22,10 +24,12 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses:android-actions/setup-android@v4
+        uses: android-actions/setup-android@v4
 
       - name: Install SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -33,7 +37,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract project
-        run: unzip NoXAutoRecap-Android-v0.5.2-Cloud-Build-Source.zip
+        run: unzip -o NoXAutoRecap-Android-v0.5.2-Cloud-Build-Source.zip
 
       - name: Build APK
         run: gradle -p NoXAutoRecap-v0.5.1 --no-daemon :app:assembleDebug
